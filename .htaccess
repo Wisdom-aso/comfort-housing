@@ -1,0 +1,22 @@
+Options -Indexes
+DirectoryIndex api.php
+
+# Keep secrets and internals private
+<FilesMatch "^\.(env|git)">
+  Require all denied
+</FilesMatch>
+<FilesMatch "\.(md|log|sql|example)$">
+  Require all denied
+</FilesMatch>
+
+# Make sure the Authorization header reaches PHP
+<IfModule mod_setenvif.c>
+  SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+</IfModule>
+
+# Optional pretty URLs:  /api/hostels  ->  api.php/hostels
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^api/(.*)$ api.php [L,QSA]
+</IfModule>

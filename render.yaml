@@ -1,0 +1,37 @@
+# Render Blueprint: PHP API (Docker) + static frontend. Set the secret (sync:false) values in the dashboard.
+services:
+  - type: web
+    name: comfort-housing-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api.php/health
+    disk:
+      name: uploads
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - { key: APP_ENV, value: production }
+      - { key: APP_DEBUG, value: "false" }
+      - { key: TRUST_PROXY, value: "true" }
+      - { key: UPLOAD_DIR, value: /var/data/uploads }
+      - { key: APP_KEY, generateValue: true }
+      - { key: CORS_ALLOWED_ORIGINS, sync: false }      # https://your-frontend.onrender.com
+      - { key: DB_HOST, sync: false }                   # from Clever Cloud MySQL add-on
+      - { key: DB_PORT, sync: false }
+      - { key: DB_NAME, sync: false }
+      - { key: DB_USER, sync: false }
+      - { key: DB_PASS, sync: false }
+      - { key: DB_AUTO_SEED, value: "false" }
+      - { key: ISW_MODE, value: LIVE }
+      - { key: ISW_MERCHANT_CODE, value: MX153376 }
+      - { key: ISW_PAY_ITEM_ID, sync: false }           # your team's Pay Item ID
+      - { key: ISW_AMOUNT_OVERRIDE_NGN, value: "10" }
+      - { key: GOOGLE_MAPS_SERVER_KEY, sync: false }
+      - { key: ADMIN_API_KEY, generateValue: true }
+  - type: web
+    name: comfort-housing-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: ""
+    staticPublishPath: .
